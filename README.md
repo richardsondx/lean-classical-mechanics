@@ -1,5 +1,10 @@
 # lean-classical-mechanics
 
+[![Lean](https://github.com/richardsondx/lean-classical-mechanics/actions/workflows/lean.yml/badge.svg)](https://github.com/richardsondx/lean-classical-mechanics/actions/workflows/lean.yml)
+[![Lean 4](https://img.shields.io/badge/Lean-v4.23.0-blue)](https://github.com/leanprover/lean4/releases/tag/v4.23.0)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+
 Finite-dimensional classical mechanics in standalone Lean core, with no Mathlib import. It builds 1-D Lagrangian and Hamiltonian mechanics, a canonical symplectic form on a 1-D phase space, angular momentum under a central force, and rigid-body kinetic energy. Lean checks every theorem.
 
 ## Part of Physics in Lean

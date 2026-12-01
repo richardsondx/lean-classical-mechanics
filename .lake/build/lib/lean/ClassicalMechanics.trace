@@ -1,0 +1,72 @@
+{"synthetic": false,
+ "outputs":
+ {"o": ["7580883761634742150"],
+  "i": "2590057854738192511",
+  "c": "17010783096187693478"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/Users/richardson/ci-fix/repos/lean-classical-mechanics/.lake/build/lib/lean /Users/richardson/.elan/toolchains/leanprover--lean4---v4.23.0/bin/lean /Users/richardson/ci-fix/repos/lean-classical-mechanics/lean/ClassicalMechanics.lean -o /Users/richardson/ci-fix/repos/lean-classical-mechanics/.lake/build/lib/lean/ClassicalMechanics.olean -i /Users/richardson/ci-fix/repos/lean-classical-mechanics/.lake/build/lib/lean/ClassicalMechanics.ilean -c /Users/richardson/ci-fix/repos/lean-classical-mechanics/.lake/build/ir/ClassicalMechanics.c --setup /Users/richardson/ci-fix/repos/lean-classical-mechanics/.lake/build/ir/ClassicalMechanics.setup.json --json",
+   "level": "trace"},
+  {"message":
+   "lean/ClassicalMechanics.lean:880:0: 'LeanCM.el_harmonic' does not depend on any axioms",
+   "level": "info"},
+  {"message":
+   "lean/ClassicalMechanics.lean:881:0: 'LeanCM.energy_conserved' does not depend on any axioms",
+   "level": "info"},
+  {"message":
+   "lean/ClassicalMechanics.lean:882:0: 'LeanCM.momentum_conserved' does not depend on any axioms",
+   "level": "info"},
+  {"message":
+   "lean/ClassicalMechanics.lean:883:0: 'LeanCM.hamilton_eqs' does not depend on any axioms",
+   "level": "info"},
+  {"message":
+   "lean/ClassicalMechanics.lean:884:0: 'LeanCM.legendre' does not depend on any axioms",
+   "level": "info"},
+  {"message":
+   "lean/ClassicalMechanics.lean:885:0: 'LeanCM.symplectic_antisym' does not depend on any axioms",
+   "level": "info"},
+  {"message":
+   "lean/ClassicalMechanics.lean:886:0: 'LeanCM.symplectic_self' does not depend on any axioms",
+   "level": "info"},
+  {"message":
+   "lean/ClassicalMechanics.lean:887:0: 'LeanCM.symplectic_nondeg' does not depend on any axioms",
+   "level": "info"},
+  {"message":
+   "lean/ClassicalMechanics.lean:888:0: 'LeanCM.angular_momentum_conserved' depends on axioms: [propext, Quot.sound]",
+   "level": "info"},
+  {"message":
+   "lean/ClassicalMechanics.lean:889:0: 'LeanCM.rigid_energy_relation' depends on axioms: [propext]",
+   "level": "info"},
+  {"message":
+   "lean/ClassicalMechanics.lean:890:0: 'LeanCM.rigid_kinetic_nonneg' depends on axioms: [propext]",
+   "level": "info"},
+  {"message":
+   "lean/ClassicalMechanics.lean:891:0: 'LeanCM.dot_cross_self_left' depends on axioms: [propext]",
+   "level": "info"},
+  {"message":
+   "lean/ClassicalMechanics.lean:892:0: 'LeanCM.dot_cross_self_right' depends on axioms: [propext]",
+   "level": "info"},
+  {"message":
+   "lean/ClassicalMechanics.lean:893:0: 'LeanCM.cross_antisymm' depends on axioms: [propext, Quot.sound]",
+   "level": "info"},
+  {"message":
+   "lean/ClassicalMechanics.lean:894:0: 'LeanCM.cross_self' depends on axioms: [propext, Quot.sound]",
+   "level": "info"}],
+ "inputs":
+ [["ClassicalMechanics:deps",
+   [["deps",
+     [["«lean-classical-mechanics»/ClassicalMechanics:extraDep",
+       [["@«lean-classical-mechanics»:extraDep", "1723"]]],
+      ["imports", "1723"]]],
+    ["libs",
+     [["import dynlibs", "1723"],
+      ["package external libraries", "1723"],
+      ["module dynlibs", "1723"],
+      ["module plugins", "1723"]]]]],
+  ["Lean 4.23.0, commit 50aaf682e9b74ab92880292a25c68baa1cc81c87",
+   "5786258275165720599"],
+  ["/Users/richardson/ci-fix/repos/lean-classical-mechanics/lean/ClassicalMechanics.lean",
+   "3674972385359533295"],
+  ["options", "1723"],
+  ["Module.leanArgs: #[]", "1723"]],
+ "depHash": "16328257041216029172"}
