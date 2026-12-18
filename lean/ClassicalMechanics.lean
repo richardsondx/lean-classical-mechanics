@@ -814,6 +814,151 @@ theorem angular_momentum_conserved {m : R} (tr : Traj3D c m) (t : R) :
       (vec3Vops s).scale_zero]
   rw [h1, h2, (vec3Vops s).zero_add]
 
+/-!
+## Steward T-CM addition, 17 Dec 2026: torque identity and angular
+momentum consequences for central forces
+
+Named results: the torque law for a particle, `dL/dt = r x F`, and
+angular momentum conservation under a central force, Goldstein,
+Poole and Safko, Classical Mechanics, Chapter 3, and Taylor,
+Classical Mechanics, Chapter 3. The pilot already proves
+`angular_momentum_conserved` above. This addition proves the steps
+around it in the pilot's own abstract terms:
+
+- The general torque identity, stated for an arbitrary trajectory
+  `q : R -> V3 R` with no force law in its signature at all: the time
+  derivative of `q x (m * q')` is `q x (m * q'')`. The Traj3D form
+  `torque_identity` is its corollary. This is the step the
+  conservation proof uses silently.
+- The central torque vanishes: `r x (m * a) = 0` under the
+  central-force law, because the acceleration is parallel to `r`.
+- The angular momentum is perpendicular to the position and to the
+  velocity at every time, stated first for an arbitrary trajectory
+  and then for Traj3D. (Perpendicularity at each time alone does
+  not prove confinement to one fixed plane; that would also need
+  the angular momentum direction itself to be constant, which is
+  the value form named as unproved below.)
+- The angular momentum vanishes at a time when the position does,
+  again for an arbitrary trajectory first.
+
+What this addition does not prove:
+- No value form of conservation (`L t = L t'` for two times): the
+  pilot's abstract `TimeCalc` has no mean-value or integration rule
+  that turns a zero derivative into a constant value. That is the
+  remaining gap for this item, named in GAP-v01.md.
+- No Kepler problem, no orbit shape, and no Runge-Lenz vector.
+-/
+
+/-- Scaling the first factor of a dot product scales the dot product. -/
+theorem dot_scale_left (a : R) (x y : V3 R) :
+    dot s ((vec3Vops s).scale a x) y = s.mul a (dot s x y) := by
+  show s.add (s.add (s.mul (s.mul a (x 0)) (y 0))
+      (s.mul (s.mul a (x 1)) (y 1))) (s.mul (s.mul a (x 2)) (y 2))
+    = s.mul a (s.add (s.add (s.mul (x 0) (y 0)) (s.mul (x 1) (y 1)))
+      (s.mul (x 2) (y 2)))
+  rw [s.mul_assoc a (x 0) (y 0), s.mul_assoc a (x 1) (y 1),
+    s.mul_assoc a (x 2) (y 2), s.add_mul, s.add_mul]
+
+/-- The cross product with zero on the left is zero. -/
+theorem cross_zero_left (b : V3 R) :
+    cross s (vec3Vops s).zero b = (vec3Vops s).zero := by
+  funext i
+  by_cases h0 : i = 0
+  · subst h0
+    show s.sub (s.mul s.zero (b 2)) (s.mul s.zero (b 1)) = s.zero
+    rw [s.zero_mul, s.zero_mul, s.sub_eq_add_neg, s.neg_zero, s.zero_add]
+  · by_cases h1 : i = 1
+    · subst h1
+      show s.sub (s.mul s.zero (b 0)) (s.mul s.zero (b 2)) = s.zero
+      rw [s.zero_mul, s.zero_mul, s.sub_eq_add_neg, s.neg_zero, s.zero_add]
+    · have h2 : i = 2 := by
+        have hv0 : i.val ≠ 0 := fun hv => h0 (Fin.ext hv)
+        have hv1 : i.val ≠ 1 := fun hv => h1 (Fin.ext hv)
+        have hlt : i.val < 3 := i.isLt
+        have hv2 : i.val = 2 := by omega
+        exact Fin.ext hv2
+      subst h2
+      show s.sub (s.mul s.zero (b 1)) (s.mul s.zero (b 0)) = s.zero
+      rw [s.zero_mul, s.zero_mul, s.sub_eq_add_neg, s.neg_zero, s.zero_add]
+
+/-- The torque identity for an arbitrary trajectory: the time
+derivative of `q x (m * q')` is `q x (m * q'')`. No force law of any
+kind appears in the signature. The proof is the product rule for
+the cross product plus `v x (m * v) = 0`. -/
+theorem torque_identity_general (q : R → V3 R) (m : R) (t : R) :
+    Dv c (fun t => cross s (q t) ((vec3Vops s).scale m (Dv c q t))) t
+      = cross s (q t) ((vec3Vops s).scale m (Dv c (Dv c q) t)) := by
+  have hDv : Dv c (fun t => (vec3Vops s).scale m (Dv c q t)) t
+      = (vec3Vops s).scale m (Dv c (Dv c q) t) :=
+    Dv_scale c m (Dv c q) t
+  have hcross : Dv c (fun t => cross s (q t)
+        ((vec3Vops s).scale m (Dv c q t))) t
+      = (vec3Vops s).add
+          (cross s (Dv c q t)
+            ((vec3Vops s).scale m (Dv c q t)))
+          (cross s (q t)
+            (Dv c (fun t => (vec3Vops s).scale m (Dv c q t)) t)) :=
+    Dv_cross c q (fun t => (vec3Vops s).scale m (Dv c q t)) t
+  have h1 : cross s (Dv c q t)
+        ((vec3Vops s).scale m (Dv c q t)) = (vec3Vops s).zero := by
+    rw [cross_scale_right, cross_self, (vec3Vops s).scale_zero]
+  rw [hcross, hDv, h1, (vec3Vops s).zero_add]
+
+/-- The torque identity for a central-force trajectory, as a
+corollary of the general form. Its proof uses no central-force law;
+the law enters only through `torque_central_zero`. -/
+theorem torque_identity {m : R} (tr : Traj3D c m) (t : R) :
+    Dv c (angMom tr) t
+      = cross s (tr.q t) ((vec3Vops s).scale m (Dv c (Dv c tr.q) t)) :=
+  torque_identity_general tr.q m t
+
+/-- For an arbitrary trajectory, `q x (m * q')` is perpendicular to
+the position. -/
+theorem cross_mom_perp_position_general (q : R → V3 R) (m : R) (t : R) :
+    dot s (cross s (q t) ((vec3Vops s).scale m (Dv c q t))) (q t)
+      = s.zero :=
+  dot_cross_self_left (q t) ((vec3Vops s).scale m (Dv c q t))
+
+/-- For an arbitrary trajectory, `q x (m * q')` is perpendicular to
+the velocity. -/
+theorem cross_mom_perp_velocity_general (q : R → V3 R) (m : R) (t : R) :
+    dot s (cross s (q t) ((vec3Vops s).scale m (Dv c q t))) (Dv c q t)
+      = s.zero := by
+  rw [cross_scale_right, dot_scale_left, dot_cross_self_right,
+    s.mul_zero]
+
+/-- For an arbitrary trajectory, `q x (m * q')` vanishes at a time
+when the position does. -/
+theorem cross_mom_eq_zero_of_position_zero_general (q : R → V3 R)
+    (m : R) (t : R) (h : q t = (vec3Vops s).zero) :
+    cross s (q t) ((vec3Vops s).scale m (Dv c q t)) = (vec3Vops s).zero := by
+  rw [h, cross_zero_left]
+
+/-- Under the central-force law the torque vanishes: the
+acceleration is a scalar multiple of the position, and
+`r x (a * r) = 0`. -/
+theorem torque_central_zero {m : R} (tr : Traj3D c m) (t : R) :
+    cross s (tr.q t) ((vec3Vops s).scale m (Dv c (Dv c tr.q) t))
+      = (vec3Vops s).zero := by
+  rw [tr.central t, ← (vec3Vops s).scale_mul, cross_scale_right,
+    cross_self, (vec3Vops s).scale_zero]
+
+/-- The angular momentum is perpendicular to the position. -/
+theorem angMom_perp_position {m : R} (tr : Traj3D c m) (t : R) :
+    dot s (angMom tr t) (tr.q t) = s.zero :=
+  cross_mom_perp_position_general tr.q m t
+
+/-- The angular momentum is perpendicular to the velocity. -/
+theorem angMom_perp_velocity {m : R} (tr : Traj3D c m) (t : R) :
+    dot s (angMom tr t) (Dv c tr.q t) = s.zero :=
+  cross_mom_perp_velocity_general tr.q m t
+
+/-- The angular momentum vanishes at a time when the position does. -/
+theorem angMom_eq_zero_of_position_zero {m : R} (tr : Traj3D c m) (t : R)
+    (h : tr.q t = (vec3Vops s).zero) :
+    angMom tr t = (vec3Vops s).zero :=
+  cross_mom_eq_zero_of_position_zero_general tr.q m t h
+
 end AngularMomentum
 
 section RigidBody
@@ -886,6 +1031,17 @@ example {R : Type u} {s : Scalars R} (x y : R × R) :
 #print axioms symplectic_self
 #print axioms symplectic_nondeg
 #print axioms angular_momentum_conserved
+#print axioms dot_scale_left
+#print axioms cross_zero_left
+#print axioms torque_identity_general
+#print axioms cross_mom_perp_position_general
+#print axioms cross_mom_perp_velocity_general
+#print axioms cross_mom_eq_zero_of_position_zero_general
+#print axioms torque_identity
+#print axioms torque_central_zero
+#print axioms angMom_perp_position
+#print axioms angMom_perp_velocity
+#print axioms angMom_eq_zero_of_position_zero
 #print axioms rigid_energy_relation
 #print axioms rigid_kinetic_nonneg
 #print axioms dot_cross_self_left
